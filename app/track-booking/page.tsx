@@ -2,6 +2,7 @@
 /**
  * Track Booking Page - Retrieve bookings without authentication.
  */
+import PageHeader from "@/components/PageHeader";
 import { useState } from "react";
 import { findBookings, Booking } from "@/lib/firestore";
 import { Search, Fingerprint, Calendar, IndianRupee, Download, CheckCircle2, XCircle, AlertCircle, Clock3 } from "lucide-react";
@@ -42,22 +43,14 @@ export default function TrackBookingPage() {
   return (
     <div className="bg-cream pt-28 md:pt-32 pb-16 md:pb-24 min-h-screen">
       {/* Header */}
-      <div className="max-w-4xl mx-auto px-6 text-center mb-12 md:mb-16 animate-fade-in">
-        <div className="flex items-center justify-center gap-3 text-saffron-600 mb-6">
-          <div className="h-px w-8 bg-saffron-600/30" />
-          <span className="text-[10px] md:text-xs uppercase tracking-[0.3em] font-sans font-bold">Trace Offerings</span>
-          <div className="h-px w-8 bg-saffron-600/30" />
-        </div>
-        <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif text-foreground mb-6 md:mb-8 text-center">Track Your Seva</h1>
-        <p className="text-sm md:text-base text-gray-500 font-sans max-w-lg mx-auto px-4 leading-relaxed">
-          Easily retrieve your booking details and download receipts using your phone number or booking ID.
-        </p>
-      </div>
+      <PageHeader kn="ನಿಮ್ಮ ಸೇವೆ" title="Track your seva">
+        Find your booking and download its receipt with your phone number or booking ID.
+      </PageHeader>
 
       <div className="max-w-3xl mx-auto px-6">
         {/* Search Bar */}
         <form onSubmit={handleSearch} className="relative mb-12 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-          <div className="bg-white rounded-[2rem] p-2 shadow-xl shadow-saffron-900/5 border border-saffron-100 flex flex-col sm:flex-row gap-2">
+          <div className="bg-white rounded-2xl p-2 shadow-xl shadow-saffron-900/5 border border-saffron-100 flex flex-col sm:flex-row gap-2">
             <div className="flex-1 relative">
               <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-saffron-600/40" size={20} />
               <input
@@ -71,7 +64,7 @@ export default function TrackBookingPage() {
             <button
               type="submit"
               disabled={searching}
-              className="bg-saffron-600 hover:bg-saffron-700 text-white px-8 py-4 rounded-[1.5rem] font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-saffron-600/20"
+              className="bg-saffron-600 hover:bg-saffron-700 text-white px-8 py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-saffron-600/20"
             >
               {searching ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -80,7 +73,7 @@ export default function TrackBookingPage() {
               )}
             </button>
           </div>
-          <p className="text-[10px] text-gray-400 mt-4 px-4 uppercase tracking-widest font-bold text-center sm:text-left">
+          <p className="text-[13px] text-gray-400 mt-4 px-4 uppercase tracking-widest font-bold text-center sm:text-left">
             Tip: Use the same phone number used during booking
           </p>
 
@@ -99,7 +92,7 @@ export default function TrackBookingPage() {
               <Image src="/ganapathi-logo-sm.jpg" alt="Ganesh" width={100} height={100} className="mx-auto grayscale" />
             </div>
           ) : results.length === 0 ? (
-            <div className="bg-white rounded-[2rem] p-12 text-center border border-saffron-100 shadow-sm">
+            <div className="bg-white rounded-2xl p-12 text-center border border-saffron-100 shadow-sm">
               <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
               <h3 className="font-serif text-xl text-gray-900 mb-2">No Bookings Found</h3>
               <p className="text-sm text-gray-500">We couldn&apos;t find any records for &quot;{query}&quot;. Please double-check the details.</p>
@@ -108,7 +101,7 @@ export default function TrackBookingPage() {
             <div className="space-y-6">
               <h3 className="text-xs uppercase tracking-widest font-bold text-saffron-600 px-2">{results.length} Sacred Offering{results.length > 1 ? 's' : ''} Found</h3>
               {results.map((booking) => (
-                <div key={booking.id} className="bg-white rounded-[2.5rem] p-6 md:p-8 border border-saffron-100 shadow-sm hover:shadow-md transition-all group">
+                <div key={booking.id} className="bg-white rounded-2xl p-6 md:p-8 border border-saffron-100 shadow-sm hover:shadow-md transition-all group">
                   <div className="flex flex-col md:flex-row justify-between gap-6">
                     <div className="space-y-4">
                       <div className="flex items-center gap-4">
@@ -116,7 +109,7 @@ export default function TrackBookingPage() {
                           <Fingerprint size={24} />
                         </div>
                         <div>
-                          <p className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Booking ID</p>
+                          <p className="text-[13px] uppercase tracking-widest font-bold text-gray-400">Booking ID</p>
                           <p className="text-sm font-mono font-bold text-gray-900 tracking-wider">{booking.bookingId}</p>
                         </div>
                       </div>
@@ -125,14 +118,14 @@ export default function TrackBookingPage() {
                         <div className="flex items-center gap-3">
                           <Calendar size={18} className="text-saffron-600/40" />
                           <div>
-                            <p className="text-[9px] uppercase tracking-widest font-bold text-gray-400">Event Date</p>
+                            <p className="text-[13px] uppercase tracking-widest font-bold text-gray-400">Event Date</p>
                             <p className="text-sm font-bold text-gray-800">{booking.eventDate}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
                           <IndianRupee size={18} className="text-saffron-600/40" />
                           <div>
-                            <p className="text-[9px] uppercase tracking-widest font-bold text-gray-400">Total Dakshina</p>
+                            <p className="text-[13px] uppercase tracking-widest font-bold text-gray-400">Total Dakshina</p>
                             <p className="text-sm font-bold text-gray-800">₹{booking.totalAmount.toLocaleString("en-IN")}</p>
                           </div>
                         </div>
@@ -140,7 +133,7 @@ export default function TrackBookingPage() {
 
                       <div className="flex flex-wrap gap-2 pt-2">
                         {booking.sevas.map((s, i) => (
-                          <span key={i} className="bg-gray-50 text-gray-600 px-3 py-1 rounded-full text-[10px] font-bold border border-gray-100">
+                          <span key={i} className="bg-gray-50 text-gray-600 px-3 py-1 rounded-full text-[13px] font-bold border border-gray-100">
                             {s.name}
                           </span>
                         ))}
@@ -149,15 +142,15 @@ export default function TrackBookingPage() {
 
                     <div className="flex flex-col justify-between items-end gap-6">
                       {booking.paymentStatus === "success" ? (
-                        <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 px-4 py-1.5 rounded-full text-[10px] font-bold border border-green-100 uppercase tracking-widest">
+                        <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 px-4 py-1.5 rounded-full text-[13px] font-bold border border-green-100 uppercase tracking-widest">
                           <CheckCircle2 size={12} /> Confirmed
                         </span>
                       ) : booking.paymentStatus === "pending" ? (
-                        <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 px-4 py-1.5 rounded-full text-[10px] font-bold border border-amber-100 uppercase tracking-widest">
+                        <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 px-4 py-1.5 rounded-full text-[13px] font-bold border border-amber-100 uppercase tracking-widest">
                           <Clock3 size={12} /> Awaiting Confirmation
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 bg-red-50 text-red-700 px-4 py-1.5 rounded-full text-[10px] font-bold border border-red-100 uppercase tracking-widest">
+                        <span className="inline-flex items-center gap-1.5 bg-red-50 text-red-700 px-4 py-1.5 rounded-full text-[13px] font-bold border border-red-100 uppercase tracking-widest">
                           <XCircle size={12} /> {booking.paymentStatus}
                         </span>
                       )}
@@ -173,7 +166,7 @@ export default function TrackBookingPage() {
                           Download Receipt
                         </button>
                       ) : booking.paymentStatus === "pending" ? (
-                        <p className="text-[11px] text-gray-400 leading-relaxed md:text-right max-w-[220px]">
+                        <p className="text-[13px] text-gray-400 leading-relaxed md:text-right max-w-[220px]">
                           The temple office is verifying your payment. Your receipt will appear
                           here once it is confirmed.
                         </p>

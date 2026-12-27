@@ -5,6 +5,7 @@ import { createOrder, isRazorpayConfigured, razorpayKeyId, RazorpayError } from 
 import { ALL_SEVAS } from "@/lib/sevaData";
 import { isValidIndianPhone, normalizePhone } from "@/lib/utils";
 import { check, clientIp, tooManyRequests } from "@/lib/rateLimit";
+import { isBot } from "@/lib/honeypot";
 import { cleanSankalpa, offersSankalpa } from "@/lib/sankalpa";
 
 /**
@@ -88,6 +89,10 @@ export async function POST(req: Request) {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body", reason: "bad_json" }, { status: 400 });
+  }
+
+  if (isBot(body)) {
+    return NextResponse.json({ error: "Could not start. Please try again.", reason: "rejected" }, { status: 400 });
   }
 
   // Cap every free-text field before it reaches Firestore. Without this a

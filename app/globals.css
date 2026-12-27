@@ -4,24 +4,27 @@
 
 @layer base {
   :root {
-    --background: #fffaf5;
-    --foreground: #2d241e;
+    --background: #fbf7ef;
+    --foreground: #33130f;
   }
 }
 
 
 body {
-  /* Defined here, not on :root. next/font puts --font-inter and
-     --font-playfair on <body> via its class names, so a :root definition
+  /* Defined here, not on :root. next/font puts --font-anek and
+     --font-tiro on <body> via its class names, so a :root definition
      resolves before they exist. The previous :root block also redefined both
      as var() of themselves — a cycle, which browsers discard — so every
      element without an explicit font class fell back to Times. */
-  --font-serif: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-tiro), Georgia, serif;
+  --font-sans: var(--font-anek), var(--font-anek-kn), system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  /* Tiro Kannada has one weight. Without this, every font-bold on a serif
+     element gets a smeared fake bold instead of the real letterforms. */
+  font-synthesis-weight: none;
 }
 
 /* Texture overlay for that "handcrafted" feel — GPU accelerated to prevent
@@ -47,7 +50,13 @@ body::before {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid #b4560a;
+  outline-offset: 3px;
 }
 
 /* Premium Animations */

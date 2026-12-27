@@ -5,6 +5,7 @@ import { createOrder, isRazorpayConfigured, razorpayKeyId, RazorpayError } from 
 import { DONATION_PURPOSES, MAX_DONATION, MIN_DONATION, type DonationPurpose } from "@/lib/donations";
 import { isValidIndianPhone, normalizePhone } from "@/lib/utils";
 import { check, clientIp, tooManyRequests } from "@/lib/rateLimit";
+import { isBot } from "@/lib/honeypot";
 
 /**
  * Start a donation: record it as `pending` and create the Razorpay order.
@@ -37,6 +38,10 @@ export async function POST(req: Request) {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body", reason: "bad_json" }, { status: 400 });
+  }
+
+  if (isBot(body)) {
+    return NextResponse.json({ error: "Could not start. Please try again.", reason: "rejected" }, { status: 400 });
   }
 
   const donorName = (typeof body.donorName === "string" ? body.donorName : "").trim().slice(0, 80);

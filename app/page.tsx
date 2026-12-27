@@ -1,192 +1,172 @@
-"use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { subscribeSevas, subscribeAnnouncements, Seva, Announcement } from "@/lib/firestore";
-import SevaCard from "@/components/SevaCard";
-import { ArrowRight, MapPin, Clock } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
+import Garland from "@/components/Garland";
 import NotificationButton from "@/components/NotificationButton";
-import DivineDivider from "@/components/DivineDivider";
 import TempleEntrance from "@/components/TempleEntrance";
+import DarshanStatus from "@/components/home/DarshanStatus";
+import HomeGallery from "@/components/home/HomeGallery";
+import HomeNotice from "@/components/home/HomeNotice";
+import HomeSevas from "@/components/home/HomeSevas";
+import NextSacredDay from "@/components/home/NextSacredDay";
+import { DARSHAN_SESSIONS, clock } from "@/lib/darshan";
+import { TEMPLE_CONTACT, WHATSAPP_LINK } from "@/lib/templeContact";
+import heroPhoto from "@/public/original-hero.jpg";
 
 export default function Home() {
-  const [sevas, setSevas] = useState<Seva[]>([]);
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Live subscriptions, not one-shot fetches: an edit in /admin reaches an
-    // already-open page immediately. Both unsubscribe on unmount.
-    const stopSevas = subscribeSevas((data) => {
-      setSevas(data);
-      setLoading(false);
-    });
-    const stopAnnouncements = subscribeAnnouncements(setAnnouncements);
-    return () => {
-      stopSevas();
-      stopAnnouncements();
-    };
-  }, []);
-
-  const featuredSevas = sevas.filter(s => s.isActive !== false).slice(0, 3);
-  const latestAnnouncement = announcements[0];
-
   return (
-    <div className="flex flex-col gap-0 overflow-x-hidden">
+    <div className="overflow-x-clip">
       <TempleEntrance />
 
-      {/* ── HERO SECTION ── */}
-      <section className="relative min-h-screen flex items-center pt-28 lg:pt-24 pb-16 overflow-hidden bg-cream">
-        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[300px] md:w-[800px] h-[300px] md:h-[800px] bg-gold-200/10 blur-[80px] md:blur-[150px] rounded-full pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center w-full">
-          <div className="order-1 lg:order-2 lg:col-span-5 relative flex justify-center animate-fade-in lg:justify-end">
-            <div className="relative w-full max-w-[320px] md:max-w-[460px] aspect-[4/5]">
-              <div className="absolute inset-0 bg-gold-400/20 blur-[60px] md:blur-[100px] rounded-full -z-10 animate-pulse" />
-              <div className="relative w-full h-full rounded-t-full rounded-b-[3rem] md:rounded-b-[4rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.3)] md:shadow-[0_40px_80px_-15px_rgba(0,0,0,0.3)] border-[10px] md:border-[16px] border-[#2d241e]">
-                <Image
-                  src="/original-hero.jpg"
-                  alt="Lord Vinayaka"
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 460px, 320px"
-                  className="object-cover transform hover:scale-105 transition-transform duration-1000"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30 pointer-events-none" />
-              </div>
-              <div className="absolute -top-4 -right-4 w-16 h-16 bg-white rounded-full shadow-lg flex items-center justify-center p-2 border border-gray-100 animate-bounce" style={{ animationDuration: '3s' }}>
-                <img src="/ganapathi-logo-sm.jpg" alt="Ganesh" className="w-8 h-8 object-contain" />
-              </div>
+      {/* ── The murti ── */}
+      <section className="pt-16 md:pt-20 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:min-h-[min(100svh,60rem)]">
+        <div className="lg:order-2 flex items-center justify-center px-5 md:px-10 lg:pl-0 pt-9 md:pt-12 lg:py-12">
+          <div className="relative w-full max-w-[300px] md:max-w-[420px] xl:max-w-[460px] aspect-[4/5]">
+            <div className="absolute inset-0 rounded-full bg-gold-400/20 blur-[60px] md:blur-[100px]" aria-hidden="true" />
+            <div className="relative w-full h-full overflow-hidden rounded-t-full rounded-b-[3rem] md:rounded-b-[4rem] border-[10px] md:border-[16px] border-foreground shadow-[0_30px_70px_-18px_rgba(51,19,15,0.45)]">
+              <Image
+                src={heroPhoto}
+                placeholder="blur"
+                alt="The black stone murti of Sri Vinayaka with a silver face, dressed with chrysanthemums and a rose"
+                fill
+                priority
+                sizes="(min-width: 1280px) 460px, (min-width: 768px) 420px, 300px"
+                className="object-cover"
+              />
             </div>
-          </div>
-
-          <div className="order-2 lg:order-1 lg:col-span-7 z-10 animate-fade-in text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-3 text-saffron-600 mb-6 md:mb-8">
-              <div className="h-px w-8 bg-saffron-600/30 hidden md:block" />
-              <span className="text-[10px] md:text-[11px] uppercase tracking-[0.4em] font-sans font-bold">Divine Sanctuary</span>
-              <div className="h-px w-8 bg-saffron-600/30 md:hidden" />
-            </div>
-            <h1 className="text-5xl md:text-7xl lg:text-[90px] font-serif text-foreground leading-[1.1] md:leading-[0.9] mb-8 md:mb-12">
-              <span className="block font-medium opacity-90">Sunkadakatte</span>
-              <span className="text-vermillion italic font-serif mt-2 md:mt-4 block drop-shadow-sm">Sri Vinayaka</span>
-            </h1>
-            <p className="text-sm md:text-base text-gray-500 font-sans max-w-lg mx-auto lg:mx-0 mb-10 md:mb-12 leading-relaxed">
-              Step into a realm of spiritual grace and timeless tradition. Seek the blessings of Lord Ganesha in the heart of Sunkadakatte.
-            </p>
-            <div className="flex flex-col sm:flex-row flex-wrap gap-4 md:gap-6 items-center justify-center lg:justify-start">
-              <Link 
-                href="/sevas" 
-                className="w-full sm:w-auto bg-white text-gray-900 border border-gray-200 hover:border-saffron-600 px-8 md:px-10 py-4 md:py-5 rounded-full font-bold transition-all shadow-xl shadow-gray-200/50 flex items-center justify-center gap-3 group"
-              >
-                Book Seva
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link 
-                href="/about" 
-                className="text-gray-900 px-6 py-4 rounded-full font-bold hover:text-saffron-700 transition-all"
-              >
-                Explore Temple
-              </Link>
-            </div>
-            <div className="mt-12 md:mt-16">
-              <NotificationButton />
+            <div className="absolute -top-2 -right-1 md:-top-4 md:-right-4 w-14 h-14 md:w-16 md:h-16 rounded-full bg-white border border-gray-200 shadow-lg flex items-center justify-center animate-bounce [animation-duration:3s]" aria-hidden="true">
+              <Image src="/ganapathi-logo-sm.jpg" alt="" width={40} height={40} className="w-9 h-9 object-contain" />
             </div>
           </div>
         </div>
-      </section>
-
-      {/* ── INFO BAR ── */}
-      <section className="reveal py-12 md:py-16 bg-ivory border-y border-saffron-100/50">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
-          {[
-            { icon: <MapPin size={24} />, title: "Kallianpur Main Road, Udupi", sub: "Sacred Abode" },
-            { icon: <Clock size={24} />, title: "6:30 AM – 12:30 PM & 5:30 PM – 8:30 PM", sub: "Darshan Timings" },
-            { icon: <img src="/ganapathi-logo-sm.jpg" alt="Ganesh" className="w-6 h-6" />, title: "Daily Aarti", sub: "Sacred Offerings" }
-          ].map((item, i) => (
-            <div key={i} className="flex items-center gap-5 group justify-center md:justify-start">
-              <div className="w-14 h-14 bg-saffron-50 rounded-2xl flex items-center justify-center text-vermillion group-hover:scale-110 transition-transform shadow-sm">
-                {item.icon}
-              </div>
-              <div>
-                <h4 className="font-serif text-lg text-gray-900 leading-none">{item.title}</h4>
-                <p className="text-[10px] uppercase tracking-widest text-gray-400 mt-2">{item.sub}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-      
-      <DivineDivider className="mt-8" />
-
-      {/* ── FEATURED SEVAS ── */}
-      <section className="reveal py-20 md:py-28 bg-cream">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 md:mb-20">
-            <div className="text-center md:text-left">
-              <span className="text-saffron-600 text-[10px] font-bold uppercase tracking-[0.4em] mb-4 block">Sacred Offerings</span>
-              <h2 className="text-4xl md:text-5xl font-serif text-foreground leading-tight">Temple Sevas</h2>
-            </div>
-            <Link href="/sevas" className="text-saffron-700 font-bold flex items-center justify-center md:justify-start gap-2 hover:gap-4 transition-all group">
-              View All Sevas <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+        <div className="flex flex-col justify-center px-5 md:px-10 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pr-14 py-9 md:py-14">
+          <p lang="kn" className="font-serif text-vermillion text-[1.75rem] md:text-4xl xl:text-[2.75rem] leading-[1.6]">
+            ಸುಂಕದಕಟ್ಟೆ ಶ್ರೀ ವಿನಾಯಕ
+          </p>
+          <h1 className="font-serif text-foreground text-[2.6rem] md:text-7xl lg:text-6xl xl:text-[4.75rem] leading-[1.04] tracking-[-0.02em] mt-3 md:mt-4">
+            <span className="block">Sunkadakatte</span> Sri Vinayaka Temple
+          </h1>
+          <p className="mt-5 md:mt-7 text-lg md:text-xl text-gray-600 leading-relaxed max-w-[34rem] text-pretty">
+            A murti believed to be nearly 700 years old, found in the waters of the Swarna River and worshipped here in Udupi ever since.
+          </p>
+          <div className="mt-7 md:mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link
+              href="/sevas"
+              data-press
+              className="inline-flex items-center gap-2.5 rounded-full bg-vermillion px-8 py-4 text-lg font-semibold text-ivory hover:bg-foreground transition-colors"
+            >
+              Book a seva <ArrowRight size={19} />
+            </Link>
+            <Link href="/contact" className="py-2 text-lg font-semibold text-foreground underline decoration-gold-600 decoration-2 underline-offset-[6px] hover:text-saffron-700 transition-colors">
+              Plan your visit
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {loading ? (
-              Array(3).fill(0).map((_, i) => (
-                <div key={i} className="bg-white/50 animate-pulse rounded-[2rem] aspect-[4/5] border border-saffron-100/50" />
-              ))
-            ) : (
-              featuredSevas.map((seva) => (
-                <SevaCard key={seva.id} seva={seva} />
-              ))
-            )}
+          <DarshanStatus className="mt-7 md:mt-9 text-gray-700 font-medium" />
+        </div>
+      </section>
+
+      {/* ── Today ── */}
+      <section aria-label="Darshan hours, next sacred day and location" className="bg-foreground text-ivory">
+        <Garland />
+        <div className="max-w-7xl mx-auto px-5 md:px-10 pt-8 pb-12 md:pt-10 md:pb-16 grid md:grid-cols-3 gap-10 md:gap-0 md:divide-x divide-ivory/15">
+          <div className="md:pr-10">
+            <h2 className="text-gold-400 font-sans font-semibold mb-3">Darshan</h2>
+            {DARSHAN_SESSIONS.map((s) => (
+              <p key={s.name} className="font-serif text-2xl md:text-[1.7rem] leading-snug whitespace-nowrap">
+                {clock(s.opens)} to {clock(s.closes)}
+              </p>
+            ))}
+            <p className="text-ivory/75 mt-2">Every day</p>
+          </div>
+          <div className="md:px-10">
+            <h2 className="text-gold-400 font-sans font-semibold mb-3">Next sacred day</h2>
+            <NextSacredDay />
+          </div>
+          <div className="md:pl-10">
+            <h2 className="text-gold-400 font-sans font-semibold mb-3">Where</h2>
+            <p className="font-serif text-2xl md:text-3xl leading-tight">Kallianpur Main Road, Udupi</p>
+            <p className="text-ivory/75 mt-2">Near Santhekatte, 576115</p>
+            <Link href="/contact" className="inline-flex items-center gap-2 mt-4 py-1 text-gold-400 font-semibold hover:text-gold-200 transition-colors">
+              Map and phone <ArrowRight size={17} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* ── ANNOUNCEMENTS ── */}
-      {!loading && latestAnnouncement && (
-        <section className="reveal py-20 md:py-28 bg-ivory">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="bg-white border border-saffron-100 rounded-[3rem] md:rounded-[4rem] p-8 md:p-16 lg:p-20 flex flex-col lg:flex-row gap-12 lg:gap-16 items-center shadow-xl shadow-gray-100/50">
-              <div className="flex-1 text-center lg:text-left">
-                <span className="bg-saffron-100 text-saffron-700 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest mb-6 md:mb-8 inline-block">
-                  Temple Update
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-foreground mb-6 md:mb-8 leading-tight">
-                  {latestAnnouncement.title}
-                </h2>
-                <p className="text-gray-500 mb-8 md:mb-10 line-clamp-3 md:line-clamp-4 leading-relaxed font-sans text-base md:text-lg">
-                  {latestAnnouncement.description}
-                </p>
-                <Link href="/announcements" className="bg-foreground text-ivory px-10 md:px-12 py-3.5 md:py-4 rounded-full text-sm font-bold hover:bg-saffron-700 transition-all shadow-xl shadow-gray-200 inline-block">
-                  Read Announcement
-                </Link>
-              </div>
-              <div className="w-full lg:w-1/3 aspect-square relative rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-saffron-50/50 flex items-center justify-center border border-saffron-100">
-                <img src="/ganapathi-logo-sm.jpg" alt="Ganesh" className="w-[120px] h-[120px] opacity-20 object-contain" />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ── Sevas ── */}
+      <section className="reveal max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24">
+        <h2 className="font-serif text-4xl md:text-6xl text-foreground leading-[1.05] tracking-[-0.015em] max-w-[16ch]">Offer a seva from wherever you are</h2>
+        <p className="mt-4 mb-10 md:mb-14 text-lg text-gray-600 leading-relaxed max-w-[38rem]">
+          Choose a seva, give the devotee&apos;s name and pay by UPI. The receipt comes to you straight away.
+        </p>
+        <HomeSevas />
+      </section>
 
-      {/* ── CALL TO ACTION ── */}
-      <section className="reveal py-28 md:py-36 relative overflow-hidden bg-foreground text-ivory">
-        <div className="absolute top-0 left-0 w-full h-full bg-[url('/paper-texture.png')] opacity-10" />
-        <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif mb-8 md:mb-10 leading-tight">
-            Connect with the <br /> <span className="text-gold-400 italic">Sacred</span>
+      <HomeNotice />
+
+      {/* ── The name ── */}
+      <section className="reveal max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-20 items-center">
+        <Image
+          src="/about-legacy.jpg"
+          alt="The sanctum dressed in marigold, rose and jasmine garlands, with brass lamps on either side"
+          width={638}
+          height={1024}
+          sizes="(min-width: 1024px) 34vw, 92vw"
+          className="w-full max-w-[460px] aspect-[4/5] object-cover rounded-lg"
+        />
+        <div>
+          <h2 className="font-serif text-4xl md:text-6xl text-foreground leading-[1.05] tracking-[-0.015em]">
+            Travellers stopped here to pay a toll, and to <em className="text-vermillion">pray</em>
           </h2>
-          <p className="text-ivory/50 text-base md:text-xl mb-12 md:mb-16 max-w-2xl mx-auto leading-relaxed">
-            Join our WhatsApp community to receive daily darshan, special seva updates, and spiritual guidance directly.
-          </p>
-          <Link 
-            href={process.env.NEXT_PUBLIC_WHATSAPP_LINK || "#"}
-            className="w-full sm:w-auto bg-gold-600 hover:bg-gold-500 text-foreground px-10 md:px-16 py-5 md:py-6 rounded-full font-extrabold text-base md:text-lg transition-all shadow-2xl shadow-gold-600/30 inline-block"
-          >
-            Join WhatsApp Community
+          <div className="mt-6 md:mt-8 space-y-4 text-lg text-gray-600 leading-relaxed max-w-[38rem]">
+            <p>
+              The name Sunkadakatte is believed to come from <i lang="kn-Latn">sunka</i>, a toll. A collection point once stood on the trade route beside the temple, and people offered prayers to Lord Vinayaka before going on.
+            </p>
+            <p>
+              Devotees still come before a beginning: a marriage, a new vehicle, a child&apos;s first letters.
+            </p>
+          </div>
+          <Link href="/about" className="inline-flex items-center gap-2 mt-7 py-1 text-lg font-semibold text-saffron-700 hover:text-saffron-900 transition-colors">
+            Read the temple&apos;s history <ArrowRight size={19} />
           </Link>
+        </div>
+      </section>
+
+      {/* ── Photographs ── */}
+      <section className="reveal pb-16 md:pb-24">
+        <div className="max-w-7xl mx-auto px-5 md:px-10 mb-7 md:mb-9 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-serif text-4xl md:text-6xl text-foreground leading-[1.05] tracking-[-0.015em]">From the sanctum</h2>
+          <Link href="/gallery" className="inline-flex items-center gap-2 py-1 text-lg font-semibold text-saffron-700 hover:text-saffron-900 transition-colors">
+            Open the gallery <ArrowRight size={19} />
+          </Link>
+        </div>
+        <HomeGallery />
+      </section>
+
+      {/* ── Stay in touch ── */}
+      <section className="reveal border-t border-gray-200 bg-ivory">
+        <div className="max-w-7xl mx-auto px-5 md:px-10 py-14 md:py-20 grid lg:grid-cols-2 gap-8 lg:gap-20 items-center">
+          <div>
+            <h2 className="font-serif text-3xl md:text-5xl text-foreground leading-[1.1]">Hear from the temple</h2>
+            <p className="mt-4 text-lg text-gray-600 leading-relaxed max-w-[34rem]">
+              Get festival timings and announcements on your phone, or join the devotees&apos; WhatsApp community. For anything else, call{" "}
+              <a href={TEMPLE_CONTACT.phoneHref} className="font-semibold text-saffron-700 whitespace-nowrap hover:text-saffron-900">{TEMPLE_CONTACT.phoneDisplay}</a>.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-5 lg:justify-end">
+            {WHATSAPP_LINK && (
+              <a
+                href={WHATSAPP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-press
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-foreground px-7 py-4 font-semibold text-ivory hover:bg-vermillion transition-colors"
+              >
+                <MessageCircle size={19} /> Join on WhatsApp
+              </a>
+            )}
+            <NotificationButton />
+          </div>
         </div>
       </section>
     </div>

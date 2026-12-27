@@ -1,24 +1,36 @@
 import React from "react";
 import Script from "next/script";
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Anek_Kannada, Anek_Latin, Tiro_Kannada } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
+import Analytics from "@/components/Analytics";
 import { SITE_URL } from "@/lib/siteUrl";
 import { TEMPLE_CONTACT } from "@/lib/templeContact";
 
-const inter = Inter({ 
-  variable: "--font-inter", 
-  subsets: ["latin"],
-  display: 'swap',
+// Two cuts of one family. The Kannada cut has tall line metrics that push
+// Latin text off-centre in buttons, so it is only used for Kannada letters.
+const anek = Anek_Latin({
+  variable: "--font-anek",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
-const playfair = Playfair_Display({ 
-  variable: "--font-playfair", 
-  subsets: ["latin"],
-  display: 'swap',
+const anekKannada = Anek_Kannada({
+  variable: "--font-anek-kn",
+  subsets: ["kannada"],
+  display: "swap",
+  preload: false,
+});
+
+const tiro = Tiro_Kannada({
+  variable: "--font-tiro",
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin", "kannada"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -101,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className={`${inter.variable} ${playfair.variable} antialiased bg-cream selection:bg-gold-200`}>
+      <body className={`${anek.variable} ${anekKannada.variable} ${tiro.variable} antialiased bg-cream selection:bg-gold-200`}>
         <Script
           id="entrance-prepaint"
           strategy="beforeInteractive"
@@ -119,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );

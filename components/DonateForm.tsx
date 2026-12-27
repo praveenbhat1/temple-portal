@@ -5,6 +5,8 @@
  * donor no receipt and the temple no record of who gave what.
  */
 import { useEffect, useState } from "react";
+import Honeypot from "@/components/Honeypot";
+import { trackDonation } from "@/lib/analytics";
 import Link from "next/link";
 import { CheckCircle2, Download, Heart, Phone, Smartphone, User } from "lucide-react";
 import { createDonation, verifyDonation, type DonationOrder } from "@/lib/firestore";
@@ -17,7 +19,7 @@ const PURPOSES = ["General", "Annadana", "Maintenance", "Utsava"];
 
 const INPUT =
   "w-full bg-white/95 border border-white/10 rounded-2xl pr-4 py-3.5 text-base md:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gold-400/50";
-const LABEL = "text-[11px] uppercase tracking-widest font-bold text-ivory/70 mb-2 block";
+const LABEL = "text-[13px] uppercase tracking-widest font-bold text-ivory/70 mb-2 block";
 
 type Receipt = { order: DonationOrder; donorName: string; phone: string; paymentId: string };
 
@@ -28,6 +30,7 @@ export default function DonateForm() {
   const [donorName, setDonorName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   /** Kept across a dismissed checkout so "try again" reuses the same order. */
@@ -61,6 +64,7 @@ export default function DonateForm() {
       handler: async (response) => {
         try {
           await verifyDonation({ id: current.id, ...response });
+          trackDonation(current.amount, current.purpose);
           setReceipt({ order: current, donorName, phone: cleanPhone, paymentId: response.razorpay_payment_id });
         } catch {
           // Money moved; the webhook records it. Don't invite a second payment.
@@ -92,7 +96,7 @@ export default function DonateForm() {
     setBusy(true);
     if (order) return openCheckout(order, cleanPhone);
     try {
-      const created = await createDonation({ donorName: donorName.trim(), phone: cleanPhone, email: email.trim() || undefined, amount, purpose });
+      const created = await createDonation({ donorName: donorName.trim(), phone: cleanPhone, email: email.trim() || undefined, amount, purpose, leaveBlank: trap });
       setOrder(created);
       await openCheckout(created, cleanPhone);
     } catch (err) {
@@ -148,6 +152,7 @@ export default function DonateForm() {
 
   return (
     <form onSubmit={submit} className="space-y-5 text-left">
+      <Honeypot value={trap} onChange={setTrap} />
       <fieldset disabled={Boolean(order)} className="space-y-5 disabled:opacity-70">
         <div>
           <span className={LABEL}>Amount</span>
@@ -275,7 +280,7 @@ export default function DonateForm() {
           </>
         )}
       </button>
-      <p className="text-[11px] text-ivory/50 text-center leading-relaxed">
+      <p className="text-[13px] text-ivory/50 text-center leading-relaxed">
         Secure UPI payment by Razorpay. You get a receipt straight away. See our{" "}
         <Link href="/refund-policy" className="underline underline-offset-2">Refund Policy</Link>.
       </p>
