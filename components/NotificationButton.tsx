@@ -108,11 +108,11 @@ export default function NotificationButton() {
         </p>
         <ol className="mt-2 space-y-1.5 text-[13px] text-gray-600 leading-snug">
           <li className="flex items-center gap-2">
-            <span className="w-5 h-5 shrink-0 rounded-full bg-saffron-50 text-saffron-700 text-[11px] font-bold flex items-center justify-center">1</span>
+            <span className="w-5 h-5 shrink-0 rounded-full bg-saffron-50 text-saffron-700 text-[13px] font-bold flex items-center justify-center">1</span>
             Tap <Share size={14} className="text-saffron-700" /> Share in Safari
           </li>
           <li className="flex items-center gap-2">
-            <span className="w-5 h-5 shrink-0 rounded-full bg-saffron-50 text-saffron-700 text-[11px] font-bold flex items-center justify-center">2</span>
+            <span className="w-5 h-5 shrink-0 rounded-full bg-saffron-50 text-saffron-700 text-[13px] font-bold flex items-center justify-center">2</span>
             Choose <SquarePlus size={14} className="text-saffron-700" /> Add to Home Screen, open it from there, and tap this again
           </li>
         </ol>
@@ -122,7 +122,7 @@ export default function NotificationButton() {
 
   if (state === "denied" || state === "unavailable") {
     return (
-      <p className="text-[11px] uppercase tracking-widest text-gray-500 font-bold max-w-[280px] leading-relaxed">
+      <p className="text-sm text-gray-600 font-medium max-w-[280px] leading-relaxed">
         {state === "denied" ? "Alerts are blocked" : "Alerts unavailable in this browser"}
         {detail && <span className="block normal-case tracking-normal mt-1 font-medium">{detail}</span>}
       </p>
@@ -134,13 +134,13 @@ export default function NotificationButton() {
       <button
         onClick={subscribe}
         disabled={state === "loading"}
-        className="group relative inline-flex items-center gap-3 py-2 text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-saffron-600 hover:text-saffron-700 transition-all disabled:opacity-60"
+        className="group relative inline-flex items-center gap-3 py-2 text-base font-semibold text-saffron-700 hover:text-saffron-900 transition-all disabled:opacity-60"
       >
         <div className="w-9 h-9 rounded-full border border-saffron-200 flex items-center justify-center group-hover:bg-saffron-50 transition-colors">
           <Bell size={15} className={state === "loading" ? "animate-bounce" : "group-hover:rotate-12 transition-transform"} />
         </div>
         <span className="border-b border-saffron-200 group-hover:border-saffron-600 pb-0.5 whitespace-nowrap">
-          {state === "loading" ? "Connecting…" : "Receive Temple Alerts"}
+          {state === "loading" ? "Connecting…" : "Turn on temple alerts"}
         </span>
       </button>
       {detail && <p className="text-xs text-gray-500 max-w-[280px]">{detail}</p>}

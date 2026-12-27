@@ -49,6 +49,11 @@ export default function PrivacyPolicyPage() {
         <li><strong>Razorpay</strong> — to take your payment.</li>
         <li><strong>Google Firebase</strong> — where booking records are stored securely.</li>
         <li><strong>Vercel</strong> — which hosts the website.</li>
+        <li>
+          <strong>Google Analytics</strong> — to count visits and see which pages are used, so we
+          can improve the website. It sees your approximate location, device and browser, never your
+          name, phone number or booking details.
+        </li>
         <li><strong>WhatsApp / SMS providers</strong> — to deliver your booking confirmation.</li>
       </ul>
       <p>We may also share information where the law requires it.</p>

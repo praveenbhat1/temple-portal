@@ -75,3 +75,16 @@ test("phone validation: accepts Indian mobiles in common formats, rejects the re
     assert.equal(isValidIndianPhone(bad), false, bad);
   }
 });
+
+const { isBot, HONEYPOT_FIELD } = await import("../lib/honeypot.ts");
+
+test("honeypot: an empty or missing trap field is a person", () => {
+  assert.equal(isBot({ userName: "Devotee" }), false);
+  assert.equal(isBot({ [HONEYPOT_FIELD]: "" }), false);
+  assert.equal(isBot({ [HONEYPOT_FIELD]: "   " }), false);
+  assert.equal(isBot(null), false);
+});
+
+test("honeypot: a filled trap field is a bot", () => {
+  assert.equal(isBot({ [HONEYPOT_FIELD]: "http://spam.example" }), true);
+});

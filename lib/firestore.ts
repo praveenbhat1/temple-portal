@@ -302,6 +302,8 @@ export async function createBooking(payload: {
   nakshatra?: string;
   rashi?: string;
   gotra?: string;
+  /** Spam trap — see lib/honeypot.ts. */
+  leaveBlank?: string;
 }): Promise<BookingOrder> {
   const res = await fetch("/api/bookings/create", {
     method: "POST",
@@ -554,6 +556,8 @@ export function createDonation(payload: {
   email?: string;
   amount: number;
   purpose: string;
+  /** Spam trap — see lib/honeypot.ts. */
+  leaveBlank?: string;
 }): Promise<DonationOrder> {
   return postJson("/api/donations/create", payload, "Could not start the donation. Please try again.");
 }

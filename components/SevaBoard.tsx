@@ -79,17 +79,17 @@ export default function SevaBoard({ selectedIds, onToggle, extraSevas }: Props) 
   }));
 
   return (
-    <div className="max-w-5xl mx-auto bg-white shadow-2xl border border-gray-200 rounded-sm overflow-hidden animate-fade-in">
+    <div className="max-w-5xl mx-auto bg-white shadow-sm border border-gray-200 rounded-sm overflow-hidden animate-fade-in">
       {/* Board Header */}
-      <div className="bg-gradient-to-r from-vermillion to-saffron-700 px-4 py-5 md:p-8 text-center text-ivory border-b-4 border-gold-600">
+      <div className="bg-foreground px-4 py-5 md:p-8 text-center text-ivory border-b-4 border-gold-600">
         <div className="flex items-center justify-center gap-3 md:gap-4 md:mb-2">
           {/* shrink-0: without it the long title squeezed the logo into a sliver on phones. */}
           <div className="w-11 h-11 md:w-12 md:h-12 shrink-0 bg-white rounded-full flex items-center justify-center p-1 relative overflow-hidden shadow-sm">
              <img src="/ganapathi-logo-sm.jpg" alt="Logo" className="w-full h-full object-contain p-1" />
           </div>
           <div className="text-left min-w-0">
-            <h1 className="text-lg md:text-2xl font-serif font-bold tracking-wide leading-snug">Sunkadakatte Shri Vinayaka Temple</h1>
-            <p className="text-[10px] md:text-xs uppercase tracking-[0.12em] md:tracking-[0.2em] opacity-80 leading-relaxed mt-0.5">Kallianpur Main Road, near Santhekatte, Udupi, Karnataka - 576115</p>
+            <h2 className="text-lg md:text-2xl font-serif font-bold tracking-wide leading-snug">Sunkadakatte Shri Vinayaka Temple</h2>
+            <p className="text-[13px] md:text-xs uppercase tracking-[0.12em] md:tracking-[0.08em] opacity-80 leading-relaxed mt-0.5">Kallianpur Main Road, near Santhekatte, Udupi, Karnataka - 576115</p>
           </div>
         </div>
       </div>
@@ -137,18 +137,18 @@ export default function SevaBoard({ selectedIds, onToggle, extraSevas }: Props) 
                             <span className="text-gray-400 text-xs">/</span>
                             <span className="text-saffron-800 font-sans text-sm">{item.nameKn}</span>
                             {isSelected && (
-                              <span className="ml-1 text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-vermillion/10 text-vermillion">
+                              <span className="ml-1 text-[13px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-vermillion/10 text-vermillion">
                                 Selected
                               </span>
                             )}
                             {isFull && (
-                              <span className="ml-1 text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">
+                              <span className="ml-1 text-[13px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">
                                 Sold Out
                               </span>
                             )}
                           </div>
                           {(item.noteEn || item.noteKn) && (
-                            <p className="text-[11px] text-gray-500 italic leading-relaxed">
+                            <p className="text-[13px] text-gray-500 italic leading-relaxed">
                               {item.noteEn} <br className="md:hidden" />
                               <span className="md:ml-1 text-gray-400 font-sans">{item.noteKn}</span>
                             </p>
@@ -210,7 +210,7 @@ export default function SevaBoard({ selectedIds, onToggle, extraSevas }: Props) 
                         <span className="block text-xs text-gray-500 italic leading-relaxed mt-1">{item.noteEn}</span>
                       )}
                       {isFull && (
-                        <span className="inline-block mt-1.5 text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-purple-100 text-purple-700">Sold Out</span>
+                        <span className="inline-block mt-1.5 text-[13px] uppercase font-bold px-2 py-0.5 rounded-md bg-purple-100 text-purple-700">Sold Out</span>
                       )}
                     </span>
                   </button>
@@ -222,7 +222,7 @@ export default function SevaBoard({ selectedIds, onToggle, extraSevas }: Props) 
       </div>
 
       {/* Footer Notes */}
-      <div className="p-5 md:p-8 bg-gray-50 border-t border-gray-200 text-xs md:text-[11px] text-gray-600 md:text-gray-500 leading-relaxed space-y-4">
+      <div className="p-5 md:p-8 bg-gray-50 border-t border-gray-200 text-xs md:text-[13px] text-gray-600 md:text-gray-500 leading-relaxed space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
           <div className="space-y-2">
             <h4 className="font-bold text-gray-700 uppercase tracking-wider">How to Pay</h4>

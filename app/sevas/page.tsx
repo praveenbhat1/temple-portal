@@ -1,4 +1,5 @@
 "use client";
+import PageHeader from "@/components/PageHeader";
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { subscribeSevas, createBooking, verifyPayment, Seva, Booking, BookingOrder } from "@/lib/firestore";
@@ -9,12 +10,15 @@ import Link from "next/link";
 import { normalizePhone, isValidIndianPhone } from "@/lib/utils";
 import { generateBookingAcknowledgement, generatePremiumReceipt } from "@/lib/receipt";
 import { checkoutConfig, loadRazorpay } from "@/lib/razorpayCheckout";
-import { eventOn } from "@/lib/templeCalendar";
+import { eventOn, todayInIndia } from "@/lib/templeCalendar";
+import Honeypot from "@/components/Honeypot";
+import { trackSevaBooked } from "@/lib/analytics";
 import { prettyDate } from "@/lib/messages";
 import { NAKSHATRAS, RASHIS, SANKALPA_MIN_PRICE, cleanSankalpa, offersSankalpa } from "@/lib/sankalpa";
 
+// India's date, not UTC's — toISOString() still said yesterday until 5:30 am IST.
 function todayISO() {
-  return new Date().toISOString().split("T")[0];
+  return todayInIndia();
 }
 
 // ─── Unified Booking Form ─────────────────────────────────────────────────────
@@ -47,6 +51,7 @@ function BookingForm({ selectedSevas, defaultDate, onPaid, onAwaitingConfirmatio
   const sankalpa = showSankalpa ? cleanSankalpa(form) : { nakshatra: "", rashi: "", gotra: "" };
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [trap, setTrap] = useState("");
   /**
    * Set once the pending booking and its order exist. Kept across a dismissed
    * checkout, so "try again" reopens the same order instead of creating a
@@ -164,6 +169,7 @@ function BookingForm({ selectedSevas, defaultDate, onPaid, onAwaitingConfirmatio
         sevaIds: selectedSevas.map((s) => s.id!),
         eventDate: form.eventDate,
         ...(showSankalpa && sankalpa),
+        leaveBlank: trap,
       });
       setOrder(created);
       await openCheckout(created, valid.phone);
@@ -190,13 +196,14 @@ function BookingForm({ selectedSevas, defaultDate, onPaid, onAwaitingConfirmatio
           ))}
         </div>
         <div className="pt-4 md:pt-6 border-t border-saffron-200 flex justify-between items-center">
-          <span className="text-gray-600 uppercase tracking-widest text-[11px] font-bold">Total Dakshina</span>
+          <span className="text-gray-600 uppercase tracking-widest text-[13px] font-bold">Total Dakshina</span>
           <span className="text-2xl font-bold text-saffron-700 font-serif">₹{totalAmount.toLocaleString("en-IN")}</span>
         </div>
       </div>
 
       {/* Inputs */}
       <form onSubmit={handlePay} className="space-y-5 md:space-y-6">
+        <Honeypot value={trap} onChange={setTrap} />
         {/* Locked once the booking exists: its order is for these details. */}
         <fieldset disabled={Boolean(order)} className="space-y-5 md:space-y-6 disabled:opacity-70">
           <div>
@@ -375,7 +382,7 @@ function BookingForm({ selectedSevas, defaultDate, onPaid, onAwaitingConfirmatio
               </>
             )}
           </button>
-          <p className="text-[11px] text-gray-500 text-center mt-2 leading-relaxed">
+          <p className="text-[13px] text-gray-500 text-center mt-2 leading-relaxed">
             Secure UPI payment by Razorpay. By paying you agree to our{" "}
             <Link href="/terms" target="_blank" className="underline underline-offset-2">Terms</Link> and{" "}
             <Link href="/refund-policy" target="_blank" className="underline underline-offset-2">Refund Policy</Link>.
@@ -393,7 +400,7 @@ function BookingForm({ selectedSevas, defaultDate, onPaid, onAwaitingConfirmatio
  */
 const INPUT =
   "w-full bg-white border border-saffron-200/70 rounded-2xl pr-4 py-3.5 md:py-4 text-base md:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-saffron-400 focus:ring-2 focus:ring-saffron-400/20 transition-all shadow-sm";
-const LABEL = "text-[11px] uppercase tracking-widest font-bold text-gray-600 mb-2 block px-1";
+const LABEL = "text-[13px] uppercase tracking-widest font-bold text-gray-600 mb-2 block px-1";
 
 // ─── Modal wrapper ─────────────────────────────────────────────────────────────
 
@@ -430,10 +437,10 @@ function BookingModal({
       className="fixed inset-0 z-[300] bg-foreground/40 backdrop-blur-sm flex items-end md:items-center justify-center md:p-4 animate-fade-in"
     >
       {/* A full-screen sheet on phones; a centred card from tablet up. */}
-      <div className="bg-white w-full max-w-4xl h-[100dvh] md:h-auto md:max-h-[92dvh] md:rounded-[3rem] shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-white w-full max-w-4xl h-[100dvh] md:h-auto md:max-h-[92dvh] md:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-4 px-5 md:px-10 pt-[max(1rem,env(safe-area-inset-top))] pb-3 md:pt-8 md:pb-6 border-b border-gray-100 md:border-0 shrink-0">
           <div className="md:flex-1 md:text-center">
-            <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-saffron-600 block mb-1 md:mb-3">Sacred Booking</span>
+            <span className="text-[13px] uppercase tracking-[0.08em] font-bold text-saffron-600 block mb-1 md:mb-3">Sacred Booking</span>
             <h2 id="booking-title" className="text-xl md:text-3xl font-serif text-gray-900">Complete Your Offering</h2>
           </div>
           <button
@@ -502,7 +509,7 @@ function AwaitingConfirmationView({
 
   return (
     <div className="fixed inset-0 z-[300] bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-[2.5rem] md:rounded-[3rem] shadow-2xl w-full max-w-xl p-8 md:p-12 text-center relative my-auto">
+      <div className="bg-white rounded-2xl md:rounded-2xl shadow-2xl w-full max-w-xl p-8 md:p-12 text-center relative my-auto">
         <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-8 text-amber-600">
           <Clock3 size={38} />
         </div>
@@ -515,7 +522,7 @@ function AwaitingConfirmationView({
         </p>
 
         <div className="bg-saffron-50/60 border border-saffron-100 rounded-2xl px-6 py-5 mb-4">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">
+          <p className="text-[13px] uppercase tracking-widest font-bold text-gray-400 mb-2">
             Booking Reference
           </p>
           <p className="font-mono font-bold tracking-widest text-saffron-700 text-xl">
@@ -525,7 +532,7 @@ function AwaitingConfirmationView({
 
         <button
           onClick={downloadAcknowledgement}
-          className="text-[11px] font-bold uppercase tracking-widest text-gray-400 hover:text-saffron-700 transition-colors inline-flex items-center gap-2 mb-8"
+          className="text-[13px] font-bold uppercase tracking-widest text-gray-400 hover:text-saffron-700 transition-colors inline-flex items-center gap-2 mb-8"
         >
           <Download size={14} />
           Download booking slip
@@ -558,7 +565,7 @@ function SuccessView({ booking, onClose }: { booking: Booking; onClose: () => vo
 
   return (
     <div className="fixed inset-0 z-[300] bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-[2.5rem] md:rounded-[3rem] shadow-2xl w-full max-w-xl p-8 md:p-12 text-center relative my-auto">
+      <div className="bg-white rounded-2xl md:rounded-2xl shadow-2xl w-full max-w-xl p-8 md:p-12 text-center relative my-auto">
         <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-8 text-green-600">
           <CheckCircle2 size={40} />
         </div>
@@ -569,7 +576,7 @@ function SuccessView({ booking, onClose }: { booking: Booking; onClose: () => vo
         </p>
 
         <div className="bg-saffron-50/60 border border-saffron-100 rounded-2xl px-6 py-5 mb-8">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">
+          <p className="text-[13px] uppercase tracking-widest font-bold text-gray-400 mb-2">
             Booking Reference
           </p>
           <p className="font-mono font-bold tracking-widest text-saffron-700 text-xl">
@@ -673,6 +680,7 @@ function SevasContent() {
    * settles the booking, so an unpaid booking can never consume a limited slot.
    */
   const handlePaid = (booking: Booking) => {
+    trackSevaBooked(booking.totalAmount, booking.sevas.length);
     setBookingDefaultDate(null);
     setPaidBooking(booking);
     setSelectedIds([]);
@@ -699,17 +707,9 @@ function SevasContent() {
       )}
 
       {/* Header */}
-      <div className="max-w-4xl mx-auto px-6 text-center mb-10 md:mb-24 animate-fade-in">
-        <div className="flex items-center justify-center gap-3 text-saffron-600 mb-6">
-          <div className="h-px w-8 bg-saffron-600/30" />
-          <span className="text-[10px] md:text-xs uppercase tracking-[0.3em] font-sans font-bold text-center">Offerings</span>
-          <div className="h-px w-8 bg-saffron-600/30" />
-        </div>
-        <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif text-foreground mb-4 md:mb-8">Sacred Sevas</h1>
-        <p className="text-sm md:text-base text-gray-600 font-sans max-w-lg mx-auto px-2 leading-relaxed">
-          Tap the sevas you wish to offer — choose one or several — then book and pay for them together by UPI.
-        </p>
-      </div>
+      <PageHeader kn="ಸೇವೆಗಳು" title="Sevas">
+        Choose one seva or several, then book and pay for them together by UPI.
+      </PageHeader>
 
 
       <div className="max-w-7xl mx-auto px-3 md:px-6 pb-16 md:pb-24">
@@ -722,7 +722,7 @@ function SevasContent() {
 
       {/* ── DONATION NOTE (Human-Made Premium) ── */}
       <div className="max-w-2xl mx-auto px-6 mb-24 md:mb-32 animate-fade-in text-center">
-        <div className="inline-flex flex-col items-center p-8 md:p-10 bg-white border border-saffron-100 rounded-[2rem] shadow-sm hover:shadow-md transition-shadow">
+        <div className="inline-flex flex-col items-center p-8 md:p-10 bg-white border border-saffron-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
           <Heart size={24} className="text-saffron-600 mb-4 opacity-40" fill="currentColor" />
           <h3 className="text-lg md:text-xl font-serif text-gray-900 mb-3 tracking-tight">Support the Temple</h3>
           <p className="text-gray-500 text-xs md:text-sm font-sans mb-6 max-w-[280px] leading-relaxed mx-auto">
@@ -730,7 +730,7 @@ function SevasContent() {
           </p>
           <Link 
             href="/donate" 
-            className="text-saffron-700 font-bold text-xs uppercase tracking-[0.2em] hover:text-saffron-800 flex items-center gap-2 border-b-2 border-saffron-100 pb-1 hover:border-saffron-300 transition-all"
+            className="text-saffron-700 font-bold text-xs uppercase tracking-[0.08em] hover:text-saffron-800 flex items-center gap-2 border-b-2 border-saffron-100 pb-1 hover:border-saffron-300 transition-all"
           >
             Contribute Now
           </Link>
@@ -745,18 +745,18 @@ function SevasContent() {
             <div className="flex items-center gap-6 min-w-0">
               <div className="hidden md:flex -space-x-3">
                 {selectedSevas.slice(0, 3).map((s, i) => (
-                  <div key={i} className="w-10 h-10 rounded-full bg-saffron-600 border-2 border-foreground flex items-center justify-center text-[10px] font-bold">
+                  <div key={i} className="w-10 h-10 rounded-full bg-saffron-600 border-2 border-foreground flex items-center justify-center text-[13px] font-bold">
                     {s.name[0]}
                   </div>
                 ))}
                 {selectedSevas.length > 3 && (
-                  <div className="w-10 h-10 rounded-full bg-gray-700 border-2 border-foreground flex items-center justify-center text-[10px] font-bold">
+                  <div className="w-10 h-10 rounded-full bg-gray-700 border-2 border-foreground flex items-center justify-center text-[13px] font-bold">
                     +{selectedSevas.length - 3}
                   </div>
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] md:text-xs text-ivory/70 uppercase tracking-widest font-bold whitespace-nowrap">
+                <p className="text-[13px] md:text-xs text-ivory/70 uppercase tracking-widest font-bold whitespace-nowrap">
                   {selectedSevas.length} {selectedSevas.length === 1 ? "Seva" : "Sevas"}
                   <span className="hidden sm:inline"> Selected</span>
                 </p>
@@ -767,7 +767,7 @@ function SevasContent() {
             <div className="flex items-center gap-1 md:gap-4 shrink-0">
               <button
                 onClick={() => setSelectedIds([])}
-                className="text-[11px] md:text-xs uppercase tracking-widest font-bold text-ivory/60 hover:text-white transition-colors px-3 py-3"
+                className="text-[13px] md:text-xs uppercase tracking-widest font-bold text-ivory/60 hover:text-white transition-colors px-3 py-3"
               >
                 Clear
               </button>

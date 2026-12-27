@@ -22,12 +22,12 @@ function formatDate(date: Timestamp | string | undefined): string {
 export default function AnnouncementCard({ announcement, isLatest }: Props) {
   return (
     <div 
-      className={`group relative bg-white border border-saffron-100 rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 transition-all duration-500 shadow-sm hover:shadow-xl ${
+      className={`group relative bg-white border border-saffron-100 rounded-2xl md:rounded-2xl p-6 md:p-8 transition-all duration-500 shadow-sm hover:shadow-xl ${
         isLatest ? "ring-2 ring-saffron-600/10 md:scale-[1.02]" : ""
       }`}
     >
       {isLatest && (
-        <div className="absolute -top-3 left-6 md:left-8 bg-saffron-600 text-ivory px-3 md:px-4 py-1 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg">
+        <div className="absolute -top-3 left-6 md:left-8 bg-saffron-600 text-ivory px-3 md:px-4 py-1 rounded-full text-[13px] md:text-[13px] font-bold uppercase tracking-[0.08em] shadow-lg">
           Latest Update
         </div>
       )}
@@ -37,7 +37,7 @@ export default function AnnouncementCard({ announcement, isLatest }: Props) {
           <div className="p-2 bg-saffron-50 rounded-xl group-hover:rotate-12 transition-transform">
             <Bell size={18} />
           </div>
-          <span className="text-[11px] md:text-xs font-bold font-sans tracking-wide">
+          <span className="text-[13px] md:text-xs font-bold font-sans tracking-wide">
             {formatDate(announcement.date)}
           </span>
         </div>
@@ -56,7 +56,7 @@ export default function AnnouncementCard({ announcement, isLatest }: Props) {
 
       {/* Subtle bottom accent */}
       <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-50 flex items-center justify-between">
-        <span className="text-[9px] uppercase tracking-widest text-gray-400">Temple Notice</span>
+        <span className="text-[13px] uppercase tracking-widest text-gray-400">Temple Notice</span>
         <div className="h-1.5 w-1.5 rounded-full bg-gold-400" />
       </div>
     </div>

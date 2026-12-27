@@ -1,102 +1,72 @@
 "use client";
-import React from "react";
 import Link from "next/link";
-import { Phone, MapPin, MessageCircle } from "lucide-react";
+import { usePathname } from "next/navigation";
+import Garland from "@/components/Garland";
+import { DARSHAN_SESSIONS, clock } from "@/lib/darshan";
 import { TEMPLE_CONTACT, WHATSAPP_LINK } from "@/lib/templeContact";
 
-import { usePathname } from "next/navigation";
+const LINKS = [
+  { name: "Book a seva", href: "/sevas" },
+  { name: "Seva calendar", href: "/calendar" },
+  { name: "Track your seva", href: "/track-booking" },
+  { name: "Donate", href: "/donate" },
+  { name: "Gallery", href: "/gallery" },
+  { name: "News", href: "/announcements" },
+  { name: "About the temple", href: "/about" },
+  { name: "Plan your visit", href: "/contact" },
+];
+
+const LINK = "inline-block py-1.5 text-ivory/80 hover:text-gold-400 transition-colors";
 
 export default function Footer() {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
   return (
-    <footer className="bg-foreground text-ivory pt-16 md:pt-20 pb-10 relative overflow-hidden">
-      {/* Decorative texture overlay */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]" />
-
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 relative z-10">
-        {/* Brand */}
-        <div className="lg:col-span-1">
-          <Link href="/" className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center p-1 overflow-hidden">
-              <img src="/ganapathi-logo-bw-sm.png" alt="Ganesh" className="w-8 h-8 object-contain" />
-            </div>
-            <span className="font-serif text-xl font-bold tracking-tight">Sri Vinayaka</span>
-          </Link>
-          <p className="text-ivory/60 text-sm leading-relaxed mb-8 max-w-sm">
-            A sanctuary of peace and devotion in Sunkadakatte. Experience the timeless grace of Lord Ganesha in a handcrafted spiritual environment.
-          </p>
-          {/* Only real destinations: the two icons that used to sit here linked
-              to "#". Add Instagram/YouTube here once the temple has them. */}
+    <footer className="bg-foreground text-ivory">
+      <Garland />
+      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-10 md:pt-14 pb-10 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+        <div>
+          <p lang="kn" className="font-serif text-2xl md:text-3xl text-gold-400 leading-snug">ಸುಂಕದಕಟ್ಟೆ ಶ್ರೀ ವಿನಾಯಕ ದೇವಸ್ಥಾನ</p>
+          <p className="font-serif text-xl mt-1">{TEMPLE_CONTACT.name}</p>
+          <address className="not-italic mt-5 text-ivory/80 leading-relaxed max-w-[22rem]">
+            {TEMPLE_CONTACT.address}
+            <br />
+            <a href={TEMPLE_CONTACT.phoneHref} className={LINK}>{TEMPLE_CONTACT.phoneDisplay}</a>
+          </address>
           {WHATSAPP_LINK && (
-            <a
-              href={WHATSAPP_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-ivory/20 px-4 py-2.5 text-sm text-ivory/80 hover:bg-saffron-600 hover:border-saffron-600 hover:text-white transition-all"
-            >
-              <MessageCircle size={16} /> Join us on WhatsApp
-            </a>
+            <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={LINK}>Join us on WhatsApp</a>
           )}
         </div>
 
-        {/* Quick Links */}
-        <div>
-          <h4 className="font-serif text-lg font-bold mb-6 text-gold-400">Divine Journey</h4>
-          <ul className="space-y-4 text-sm text-ivory/60">
-            <li><Link href="/sevas" className="inline-block py-1.5 hover:text-saffron-500 transition-colors">Book a Seva</Link></li>
-            <li><Link href="/gallery" className="inline-block py-1.5 hover:text-saffron-500 transition-colors">Temple Gallery</Link></li>
-            <li><Link href="/about" className="inline-block py-1.5 hover:text-saffron-500 transition-colors">History & Legacy</Link></li>
-            <li><Link href="/contact" className="inline-block py-1.5 hover:text-saffron-500 transition-colors">Plan Your Visit</Link></li>
+        <nav aria-label="Footer">
+          <ul className="grid grid-cols-2 gap-x-6">
+            {LINKS.map((l) => (
+              <li key={l.href}><Link href={l.href} className={LINK}>{l.name}</Link></li>
+            ))}
           </ul>
-        </div>
+        </nav>
 
-        {/* Timings */}
         <div>
-          <h4 className="font-serif text-lg font-bold mb-6 text-gold-400">Temple Timings</h4>
-          <ul className="space-y-4 text-sm text-ivory/60">
-            <li className="flex flex-col gap-1">
-              <span className="text-ivory font-medium">Morning Darshan</span>
-              <span>6:30 AM – 12:30 PM</span>
-            </li>
-            <li className="flex flex-col gap-1">
-              <span className="text-ivory font-medium">Evening Darshan</span>
-              <span>5:30 PM – 8:30 PM</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h4 className="font-serif text-lg font-bold mb-6 text-gold-400">Contact Us</h4>
-          <ul className="space-y-4 text-sm text-ivory/60">
-            <li className="flex items-start gap-3">
-              <MapPin size={18} className="text-saffron-600 flex-shrink-0 mt-1" />
-              <span>{TEMPLE_CONTACT.address}</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Phone size={18} className="text-saffron-600 flex-shrink-0" />
-              <a href={TEMPLE_CONTACT.phoneHref} className="inline-block py-1.5 hover:text-saffron-500 transition-colors tracking-wide">{TEMPLE_CONTACT.phoneDisplay}</a>
-            </li>
-          </ul>
+          <h2 className="font-serif text-xl text-gold-400 mb-3">Darshan, every day</h2>
+          <dl className="space-y-3 text-ivory/80">
+            {DARSHAN_SESSIONS.map((s) => (
+              <div key={s.name}>
+                <dt className="text-ivory font-medium">{s.name}</dt>
+                <dd>{clock(s.opens)} to {clock(s.closes)}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto px-6 mt-16 md:mt-20 pt-8 border-t border-ivory/10 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] uppercase tracking-widest text-ivory/40 text-center md:text-left">
-        <div className="space-y-3">
-          <p>© 2026 Sunkadakatte Sri Vinayaka Temple. All Rights Reserved.</p>
-          {/* Razorpay requires these to be reachable from every page. */}
-          <nav aria-label="Policies" className="flex flex-wrap justify-center md:justify-start gap-x-5 gap-y-1 normal-case tracking-normal text-xs text-ivory/60">
-            <Link href="/privacy-policy" className="py-1.5 hover:text-saffron-500 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="py-1.5 hover:text-saffron-500 transition-colors">Terms &amp; Conditions</Link>
-            <Link href="/refund-policy" className="py-1.5 hover:text-saffron-500 transition-colors">Refund &amp; Cancellation</Link>
-            <Link href="/contact" className="py-1.5 hover:text-saffron-500 transition-colors">Contact</Link>
-          </nav>
-        </div>
-        <p className="flex items-center gap-2">
-          Handcrafted with Devotion <img src="/ganapathi-logo-bw-sm.png" alt="Ganesh" className="w-3 h-3 opacity-40" />
-        </p>
+      <div className="max-w-7xl mx-auto px-5 md:px-10 py-6 border-t border-ivory/15 flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm text-ivory/70">
+        <p>© 2026 {TEMPLE_CONTACT.name}</p>
+        {/* Razorpay requires these to be reachable from every page. */}
+        <nav aria-label="Policies" className="flex flex-wrap gap-x-6">
+          <Link href="/privacy-policy" className="py-1.5 hover:text-gold-400 transition-colors">Privacy</Link>
+          <Link href="/terms" className="py-1.5 hover:text-gold-400 transition-colors">Terms &amp; Conditions</Link>
+          <Link href="/refund-policy" className="py-1.5 hover:text-gold-400 transition-colors">Refund &amp; Cancellation</Link>
+        </nav>
       </div>
     </footer>
   );

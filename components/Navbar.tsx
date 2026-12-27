@@ -1,246 +1,138 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, LayoutDashboard, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { checkAdminStatus } from "@/lib/auth";
 
 const NAV_LINKS = [
-  { name: "Home", href: "/" },
-  { name: "Sevas", href: "/sevas" },
-  { name: "Calendar", href: "/calendar" },
-  { name: "Track Seva", href: "/track-booking" },
-  { name: "Gallery", href: "/gallery" },
-  { name: "Announcements", href: "/announcements" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { name: "Calendar", kn: "ಪಂಚಾಂಗ", href: "/calendar" },
+  { name: "Track seva", kn: "ನಿಮ್ಮ ಸೇವೆ", href: "/track-booking" },
+  { name: "Gallery", kn: "ಚಿತ್ರಗಳು", href: "/gallery" },
+  { name: "News", kn: "ಪ್ರಕಟಣೆಗಳು", href: "/announcements" },
+  { name: "About", kn: "ಇತಿಹಾಸ", href: "/about" },
+  { name: "Donate", kn: "ದೇಣಿಗೆ", href: "/donate" },
+  { name: "Contact", kn: "ಸಂಪರ್ಕ", href: "/contact" },
 ];
-
-function AdminShortcut({ scrolled }: { scrolled: boolean }) {
-  const [isAdmin, setIsAdmin] = useState(false);
-  
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const authorized = await checkAdminStatus(user.email);
-        setIsAdmin(authorized);
-      } else {
-        setIsAdmin(false);
-      }
-    });
-    return () => unsub();
-  }, []);
-
-  if (!isAdmin) return null;
-
-  return (
-    <Link
-      href="/admin"
-      className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${
-        scrolled
-          ? "bg-saffron-600 text-white shadow-lg shadow-saffron-900/20 hover:bg-saffron-700"
-          : "bg-white/10 text-gray-800 hover:bg-white/20 border border-gray-200"
-      }`}
-    >
-      <LayoutDashboard size={14} />
-      Dashboard
-    </Link>
-  );
-}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const pathname = usePathname();
 
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, async (user) => {
+        setIsAdmin(user ? await checkAdminStatus(user.email) : false);
+      }),
+    []
+  );
+
+  // While the phone menu is open: no scrolling behind it, and Escape closes it.
   useEffect(() => {
-    let ticking = false;
-    let localScrolled = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const isPastThreshold = window.scrollY > 50;
-          if (localScrolled !== isPastThreshold) {
-            localScrolled = isPastThreshold;
-            setScrolled(isPastThreshold);
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const authorized = await checkAdminStatus(user.email);
-        setIsAdmin(authorized);
-      } else {
-        setIsAdmin(false);
-      }
-    });
-
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      unsub();
-    };
-  }, []);
-
-  /**
-   * The admin portal has its own chrome — a sidebar, its own header, its own
-   * background. Rendering the public navbar over it forced the dashboard to
-   * push everything down with a pt-48 spacer and pin its sidebar below a bar
-   * that had nothing to do with it. /admin gets the whole viewport instead.
-   */
-  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
-
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [isOpen]);
 
-  if (isAdminRoute) return null;
+  // The admin portal has its own chrome and gets the whole viewport.
+  if (pathname?.startsWith("/admin")) return null;
+
+  const close = () => setIsOpen(false);
 
   return (
     <>
-      <nav
-      className={`fixed top-0 right-0 left-0 z-[100] transition-all duration-500 ${
-        scrolled 
-          ? "bg-ivory/95 backdrop-blur-md shadow-sm py-3" 
-          : "bg-transparent py-6"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 md:px-6 flex items-center justify-between">
-        {/* Logo with B&W Ganapathi Image */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative w-10 h-10 md:w-12 md:h-12 bg-white rounded-full flex items-center justify-center overflow-hidden shadow-md border border-gray-100 group-hover:scale-110 transition-transform duration-300">
-            <img 
-              src="/ganapathi-logo-sm.jpg" 
-              alt="Ganapathi Logo" 
-              className="w-full h-full object-contain p-1"
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className={`font-serif text-base md:text-lg font-bold leading-none transition-colors ${scrolled ? 'text-vermillion' : 'text-saffron-700'}`}>
-              SRI VINAYAKA
+      <header className="fixed top-0 inset-x-0 z-[210] h-16 md:h-20 bg-cream/95 backdrop-blur-md border-b border-gray-200">
+        <div className="max-w-7xl mx-auto h-full px-5 md:px-10 flex items-center justify-between gap-6">
+          <Link href="/" onClick={close} className="flex items-center gap-3 min-w-0">
+            <Image src="/ganapathi-logo-sm.jpg" alt="" width={44} height={44} className="w-10 h-10 md:w-11 md:h-11 rounded-full shrink-0 border border-gray-200" />
+            <span className="leading-tight">
+              <span className="block font-serif text-lg md:text-xl text-vermillion whitespace-nowrap">Sri Vinayaka</span>
+              <span className="block text-sm text-gray-600">Sunkadakatte</span>
             </span>
-            <span className={`text-[9px] md:text-[10px] uppercase tracking-[0.2em] font-sans transition-colors ${scrolled ? 'text-gray-500' : 'text-saffron-700/80'}`}>
-              Sunkadakatte
-            </span>
-          </div>
-        </Link>
+          </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
-          {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
-            return (
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8">
+            {NAV_LINKS.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`py-2 font-medium whitespace-nowrap border-b-2 transition-colors ${
+                    active ? "text-vermillion border-gold-400" : "text-gray-700 border-transparent hover:text-vermillion"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+            {isAdmin && (
+              <Link href="/admin" aria-label="Admin dashboard" title="Admin dashboard" className="p-2 text-gray-700 hover:text-vermillion">
+                <LayoutDashboard size={19} />
+              </Link>
+            )}
+            <Link href="/sevas" data-press className="rounded-full bg-vermillion px-6 py-2.5 font-semibold text-ivory whitespace-nowrap hover:bg-foreground transition-colors">
+              Book a seva
+            </Link>
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen((v) => !v)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            className="lg:hidden -mr-2.5 w-11 h-11 flex items-center justify-center text-foreground"
+          >
+            {isOpen ? <X size={26} /> : <Menu size={26} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Outside the header: its backdrop-filter would otherwise become the
+          containing block for this fixed panel. `invisible` keeps the closed
+          menu out of the tab order. */}
+      <nav
+        id="mobile-menu"
+        aria-label="Main"
+        className={`lg:hidden fixed inset-0 z-[200] bg-cream overflow-y-auto px-5 md:px-10 pt-20 md:pt-28 pb-8 transition-[opacity,visibility] duration-200 ${
+          isOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        }`}
+      >
+        <ul>
+          {NAV_LINKS.map((link) => (
+            <li key={link.href} className="border-b border-gray-200">
               <Link
-                key={link.name}
                 href={link.href}
-                className={`relative text-sm font-medium tracking-wide transition-colors duration-300 hover:text-saffron-600 ${
-                  isActive 
-                    ? "text-saffron-700" 
-                    : scrolled ? "text-gray-600" : "text-gray-800"
-                }`}
+                onClick={close}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`flex items-baseline justify-between gap-4 py-3 font-serif text-2xl ${pathname === link.href ? "text-vermillion" : "text-foreground"}`}
               >
                 {link.name}
-                {isActive && (
-                  <span className="absolute -bottom-1 left-0 w-full h-0.5 bg-gold-600 rounded-full" />
-                )}
+                <span lang="kn" className="text-lg text-gray-500">{link.kn}</span>
               </Link>
-            );
-          })}
-          
-          {/* Admin Dashboard Shortcut (Only for authenticated admins) */}
-          <AdminShortcut scrolled={scrolled} />
-        </div>
-
-        {/* Mobile Toggle */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-saffron-700 hover:text-saffron-800 transition-colors p-2"
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
-
-    </nav>
-
-    {/* Mobile Menu Overlay - Moved outside nav for better z-index isolation */}
-    <div
-      className={`md:hidden fixed inset-0 z-[200] bg-ivory transition-all duration-500 ease-[cubic-bezier(0.23, 1, 0.32, 1)] ${
-        isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"
-      }`}
-    >
-      <div className="absolute inset-0 bg-[url('/paper-texture.png')] opacity-[0.05] pointer-events-none" />
-      
-      {/* Mobile Header with Back Arrow */}
-      <div className="absolute top-0 left-0 right-0 p-6 flex items-center justify-between z-20">
-        <button 
-          onClick={() => setIsOpen(false)}
-          className="flex items-center gap-2 -ml-2 px-2 py-3 text-saffron-700 font-sans text-sm font-bold uppercase tracking-widest hover:text-saffron-800 transition-colors"
-        >
-          <ArrowLeft size={20} />
-          Back
-        </button>
-      </div>
-
-      <div className="flex flex-col items-center justify-center h-full gap-4 px-8 relative z-10 pt-20 overflow-y-auto">
+            </li>
+          ))}
+        </ul>
+        <Link href="/sevas" onClick={close} className="mt-6 block rounded-full bg-vermillion py-4 text-center text-lg font-semibold text-ivory">
+          Book a seva
+        </Link>
         {isAdmin && (
-          <Link
-            href="/admin"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2 px-8 py-3 rounded-full bg-saffron-600 text-ivory text-sm font-bold uppercase tracking-[0.2em] mb-8 shadow-lg shadow-saffron-900/20"
-          >
-            <LayoutDashboard size={18} />
-            Dashboard
+          <Link href="/admin" onClick={close} className="mt-3 flex items-center justify-center gap-2 py-3 font-semibold text-gray-700">
+            <LayoutDashboard size={18} /> Admin dashboard
           </Link>
         )}
-
-        <div className="flex flex-col items-center gap-2 w-full">
-          {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className={`w-full text-center py-3 text-xl font-serif tracking-wide transition-all duration-300 ${
-                  isActive 
-                    ? "text-saffron-700 font-bold" 
-                    : "text-gray-900 opacity-90 hover:opacity-100"
-                }`}
-              >
-                {link.name}
-                {isActive && (
-                  <div className="w-6 h-0.5 bg-gold-600 mx-auto mt-1 rounded-full" />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 pt-8 border-t border-saffron-100/50 w-full text-center">
-          <p className="text-[9px] uppercase tracking-[0.3em] font-bold text-saffron-600/30">
-            Sunkadakatte Sri Vinayaka Temple
-          </p>
-        </div>
-      </div>
-    </div>
-  </>
-);
+      </nav>
+    </>
+  );
 }
-
